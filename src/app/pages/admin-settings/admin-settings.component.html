@@ -1,0 +1,243 @@
+<div class="space-y-8">
+  <div class="flex justify-between items-end">
+    <div>
+      <h2 class="text-4xl font-extrabold text-white tracking-tight">Admin Settings</h2>
+      <p class="text-slate-500 mt-1.5 text-sm font-medium">Manage system elements, roles, and access permissions.</p>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="flex gap-1 bg-slate-900/50 p-1 rounded-xl border border-slate-800 w-fit">
+    <button 
+      (click)="setTab('elements')"
+      [class.bg-slate-800]="activeTab === 'elements'"
+      [class.text-white]="activeTab === 'elements'"
+      class="px-6 py-2 rounded-lg text-sm font-bold transition-all text-slate-500 hover:text-slate-300 flex items-center gap-2"
+    >
+      <lucide-icon [name]="Layers" class="w-4 h-4"></lucide-icon> UI Elements
+    </button>
+    <button 
+      (click)="setTab('roles')"
+      [class.bg-slate-800]="activeTab === 'roles'"
+      [class.text-white]="activeTab === 'roles'"
+      class="px-6 py-2 rounded-lg text-sm font-bold transition-all text-slate-500 hover:text-slate-300 flex items-center gap-2"
+    >
+      <lucide-icon [name]="Shield" class="w-4 h-4"></lucide-icon> Roles & Permissions
+    </button>
+    <button 
+      (click)="setTab('exceptions')"
+      [class.bg-slate-800]="activeTab === 'exceptions'"
+      [class.text-white]="activeTab === 'exceptions'"
+      class="px-6 py-2 rounded-lg text-sm font-bold transition-all text-slate-500 hover:text-slate-300 flex items-center gap-2"
+    >
+      <lucide-icon [name]="ShieldAlert" class="w-4 h-4"></lucide-icon> Access Exceptions
+    </button>
+  </div>
+
+  <!-- UI Elements Tab -->
+  <div *ngIf="activeTab === 'elements'" class="space-y-6 animate-in fade-in duration-500">
+    <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 shadow-sm">
+      <h3 class="text-lg font-bold text-white mb-6 flex items-center gap-2">
+        <lucide-icon [name]="Plus" class="w-5 h-5 text-blue-500"></lucide-icon> Define New Element
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+        <div class="space-y-1">
+          <label class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Element Name</label>
+          <input type="text" [(ngModel)]="newElement.name" placeholder="e.g. Delete Button" class="w-full bg-slate-800/50 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:ring-1 focus:ring-blue-500" />
+        </div>
+        <div class="space-y-1">
+          <label class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Type</label>
+          <select [(ngModel)]="newElement.type" class="w-full bg-slate-800/50 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:ring-1 focus:ring-blue-500">
+            <option>Page</option>
+            <option>Menu</option>
+            <option>Button</option>
+            <option>Section</option>
+          </select>
+        </div>
+        <div class="space-y-1">
+          <label class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Description</label>
+          <input type="text" [(ngModel)]="newElement.description" placeholder="Purpose of this element" class="w-full bg-slate-800/50 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:ring-1 focus:ring-blue-500" />
+        </div>
+        <button (click)="saveElement()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg text-sm transition-all shadow-lg shadow-blue-600/20 active:scale-95">Add Element</button>
+      </div>
+    </div>
+
+    <div class="bg-slate-900/50 border border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-900/80 border-b border-slate-800">
+            <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Name</th>
+            <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Type</th>
+            <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Description</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800/50">
+          <tr *ngFor="let el of elements" class="hover:bg-slate-800/30 transition-colors">
+            <td class="px-6 py-4">
+              <span class="text-sm font-bold text-white">{{el.name}}</span>
+            </td>
+            <td class="px-6 py-4">
+              <span class="px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider" 
+                [class.bg-blue-500/10]="el.type === 'Page'" [class.text-blue-400]="el.type === 'Page'"
+                [class.bg-purple-500/10]="el.type === 'Menu'" [class.text-purple-400]="el.type === 'Menu'"
+                [class.bg-orange-500/10]="el.type === 'Button'" [class.text-orange-400]="el.type === 'Button'"
+              >{{el.type}}</span>
+            </td>
+            <td class="px-6 py-4 text-sm text-slate-400">{{el.description}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Roles Tab -->
+  <div *ngIf="activeTab === 'roles'" class="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in fade-in duration-500">
+    <!-- Role List -->
+    <div class="space-y-6">
+      <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 shadow-sm">
+        <h3 class="text-sm font-bold text-white mb-6 flex items-center gap-2 border-b border-slate-800 pb-4">
+          <lucide-icon [name]="Users" class="w-4 h-4 text-blue-500"></lucide-icon> System Roles
+        </h3>
+        <div class="space-y-2">
+          <button 
+            *ngFor="let role of roles"
+            (click)="selectRole(role)"
+            [class.bg-blue-600]="selectedRole?.id === role.id"
+            [class.text-white]="selectedRole?.id === role.id"
+            class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-400 hover:bg-slate-800/50 hover:text-slate-200"
+          >
+            <span>{{role.name}}</span>
+            <lucide-icon [name]="ChevronRight" class="w-4 h-4 opacity-50"></lucide-icon>
+          </button>
+        </div>
+        
+        <div class="mt-8 pt-6 border-t border-slate-800 space-y-4">
+          <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Create New Role</p>
+          <input type="text" [(ngModel)]="newRole.name" placeholder="Role Name" class="w-full bg-slate-800/50 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:ring-1 focus:ring-blue-500" />
+          <button (click)="saveRole()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-2 rounded-lg text-xs transition-all">Add Role</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Permissions Grid -->
+    <div class="lg:col-span-2">
+      <div *ngIf="!selectedRole" class="h-full flex flex-col items-center justify-center bg-slate-900/20 border-2 border-dashed border-slate-800 rounded-2xl p-12 text-center">
+        <lucide-icon [name]="Lock" class="w-12 h-12 text-slate-700 mb-4"></lucide-icon>
+        <p class="text-slate-500 font-medium">Select a role to manage its permissions.</p>
+      </div>
+
+      <div *ngIf="selectedRole" class="bg-slate-900/50 border border-slate-800 rounded-2xl overflow-hidden shadow-sm animate-in slide-in-from-right duration-300">
+        <div class="p-6 bg-slate-900/80 border-b border-slate-800 flex justify-between items-center">
+          <div>
+            <h3 class="text-lg font-bold text-white">{{selectedRole.name}} Permissions</h3>
+            <p class="text-xs text-slate-500 mt-1">{{selectedRole.description}}</p>
+          </div>
+        </div>
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-900/40 border-b border-slate-800">
+              <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Element</th>
+              <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest text-center">View</th>
+              <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest text-center">Edit</th>
+              <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest text-center">Delete</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/50">
+            <tr *ngFor="let perm of rolePermissions" class="hover:bg-slate-800/30 transition-colors">
+              <td class="px-6 py-4">
+                <div class="flex flex-col">
+                  <span class="text-sm font-bold text-white">{{perm.element_name}}</span>
+                  <span class="text-[10px] text-slate-500 uppercase tracking-tighter">{{perm.element_type}}</span>
+                </div>
+              </td>
+              <td class="px-6 py-4 text-center">
+                <button (click)="togglePermission(perm, 'view')" class="p-2 rounded-lg transition-all" [class.text-green-500]="perm.can_view" [class.text-slate-700]="!perm.can_view">
+                  <lucide-icon [name]="perm.can_view ? Check : X" class="w-5 h-5 mx-auto"></lucide-icon>
+                </button>
+              </td>
+              <td class="px-6 py-4 text-center">
+                <button (click)="togglePermission(perm, 'edit')" class="p-2 rounded-lg transition-all" [class.text-green-500]="perm.can_edit" [class.text-slate-700]="!perm.can_edit">
+                  <lucide-icon [name]="perm.can_edit ? Check : X" class="w-5 h-5 mx-auto"></lucide-icon>
+                </button>
+              </td>
+              <td class="px-6 py-4 text-center">
+                <button (click)="togglePermission(perm, 'delete')" class="p-2 rounded-lg transition-all" [class.text-green-500]="perm.can_delete" [class.text-slate-700]="!perm.can_delete">
+                  <lucide-icon [name]="perm.can_delete ? Check : X" class="w-5 h-5 mx-auto"></lucide-icon>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exceptions Tab -->
+  <div *ngIf="activeTab === 'exceptions'" class="space-y-6 animate-in fade-in duration-500">
+    <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 shadow-sm">
+      <h3 class="text-lg font-bold text-white mb-6 flex items-center gap-2">
+        <lucide-icon [name]="Plus" class="w-5 h-5 text-blue-500"></lucide-icon> Create Access Exception
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
+        <div class="space-y-1">
+          <label class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">User Email</label>
+          <input type="email" [(ngModel)]="newException.user_email" placeholder="user@example.com" class="w-full bg-slate-800/50 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:ring-1 focus:ring-blue-500" />
+        </div>
+        <div class="space-y-1">
+          <label class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Role Context</label>
+          <select [(ngModel)]="newException.role_id" class="w-full bg-slate-800/50 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:ring-1 focus:ring-blue-500">
+            <option *ngFor="let r of roles" [value]="r.id">{{r.name}}</option>
+          </select>
+        </div>
+        <div class="space-y-1">
+          <label class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Element</label>
+          <select [(ngModel)]="newException.element_id" class="w-full bg-slate-800/50 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:ring-1 focus:ring-blue-500">
+            <option *ngFor="let e of elements" [value]="e.id">{{e.name}}</option>
+          </select>
+        </div>
+        <div class="space-y-1">
+          <label class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Access Type</label>
+          <select [(ngModel)]="newException.access_type" class="w-full bg-slate-800/50 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:ring-1 focus:ring-blue-500">
+            <option>Allow</option>
+            <option>Deny</option>
+          </select>
+        </div>
+        <button (click)="saveException()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg text-sm transition-all shadow-lg shadow-blue-600/20 active:scale-95">Add Exception</button>
+      </div>
+    </div>
+
+    <div class="bg-slate-900/50 border border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-900/80 border-b border-slate-800">
+            <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">User</th>
+            <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Role</th>
+            <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Element</th>
+            <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Type</th>
+            <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800/50">
+          <tr *ngFor="let ex of exceptions" class="hover:bg-slate-800/30 transition-colors">
+            <td class="px-6 py-4">
+              <span class="text-sm font-bold text-white">{{ex.user_email}}</span>
+            </td>
+            <td class="px-6 py-4 text-sm text-slate-400">{{ex.role_name}}</td>
+            <td class="px-6 py-4 text-sm text-slate-400">{{ex.element_name}}</td>
+            <td class="px-6 py-4">
+              <span class="px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider" 
+                [class.bg-green-500/10]="ex.access_type === 'Allow'" [class.text-green-400]="ex.access_type === 'Allow'"
+                [class.bg-red-500/10]="ex.access_type === 'Deny'" [class.text-red-400]="ex.access_type === 'Deny'"
+              >{{ex.access_type}}</span>
+            </td>
+            <td class="px-6 py-4 text-right">
+              <button (click)="deleteException(ex.id)" class="p-2 text-slate-500 hover:text-red-400 transition-colors">
+                <lucide-icon [name]="Trash2" class="w-4 h-4"></lucide-icon>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

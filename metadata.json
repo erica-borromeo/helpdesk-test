@@ -1,0 +1,5 @@
+{
+  "name": "Toolbox Helpdesk",
+  "description": "A full-featured internal helpdesk tool for managing incidents, service requests, and knowledge base articles.",
+  "requestFramePermissions": []
+}
